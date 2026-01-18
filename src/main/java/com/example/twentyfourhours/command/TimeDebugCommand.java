@@ -16,12 +16,12 @@ public class TimeDebugCommand {
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(CommandManager.literal("24hdebug")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(source -> source.hasPermissionLevel(0))
                 .executes(TimeDebugCommand::debugTime)
         );
 
         dispatcher.register(CommandManager.literal("24hsync")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(source -> source.hasPermissionLevel(0))
                 .executes(TimeDebugCommand::forceSync)
         );
     }
