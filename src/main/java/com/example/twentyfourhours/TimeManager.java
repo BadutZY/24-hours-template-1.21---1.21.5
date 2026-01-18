@@ -11,11 +11,9 @@ import java.time.ZonedDateTime;
 public class TimeManager {
 
     private static final long MINECRAFT_TICKS_PER_DAY = 24000L;
-    private static final long REAL_MS_PER_DAY = 86400000L; // 24 hours in ms
 
     /**
-     * Update waktu server berdasarkan waktu nyata
-     * Dipanggil setiap tick dari TwentyFourHoursMod
+     * Update waktu server berdasarkan waktu nyata dengan data persisten
      */
     public static void updateServerTime(MinecraftServer server) {
         ModConfig config = ModConfig.getInstance();
@@ -24,11 +22,16 @@ public class TimeManager {
             return;
         }
 
+        // Pastikan tracking sudah diinisialisasi
+        if (!TimeDataManager.wasEnabled()) {
+            TimeDataManager.initializeTracking(server);
+        }
+
         long newTime = calculateRealWorldTime(config);
 
         for (ServerWorld world : server.getWorlds()) {
             if (world.getRegistryKey() == World.OVERWORLD) {
-                // Dapatkan current day count (world age / 24000)
+                // Dapatkan current day count
                 long currentWorldTime = world.getTimeOfDay();
                 long currentDay = currentWorldTime / MINECRAFT_TICKS_PER_DAY;
 
@@ -38,19 +41,18 @@ public class TimeManager {
                 // Set waktu baru
                 world.setTimeOfDay(newWorldTime);
 
-                TwentyFourHoursMod.LOGGER.debug("Updated time - Day: {}, Time: {}, Total: {}",
-                        currentDay, newTime, newWorldTime);
+                TwentyFourHoursMod.LOGGER.debug("Updated time - Day: {}, Time: {}, Total: {}, Elapsed: {}s",
+                        currentDay, newTime, newWorldTime, TimeDataManager.getElapsedSeconds());
             }
         }
     }
 
     /**
-     * Hitung waktu Minecraft berdasarkan waktu nyata
+     * Hitung waktu Minecraft berdasarkan waktu nyata dengan persistensi
      */
     public static long calculateRealWorldTime(ModConfig config) {
         long totalSeconds;
 
-        // Tentukan mode mana yang digunakan
         if (config.isCountryMode()) {
             // Mode Country Timezone - gunakan waktu nyata dari negara
             ZoneId zoneId = getZoneIdForCountry(config.selectedCountry);
@@ -62,12 +64,18 @@ public class TimeManager {
 
             totalSeconds = hour * 3600L + minute * 60L + second;
         } else {
-            // Mode Manual - game mulai pada waktu yang ditentukan
-            totalSeconds = config.manualStartHour * 3600L + config.manualStartMinute * 60L;
+            // Mode Manual - game mulai pada waktu yang ditentukan + elapsed time
+            long elapsedSeconds = TimeDataManager.getElapsedSeconds();
 
-            // Tambahkan detik saat ini untuk progres smooth
-            ZonedDateTime now = ZonedDateTime.now();
-            totalSeconds += now.getSecond();
+            // Mulai dari waktu yang ditentukan + elapsed time
+            totalSeconds = config.manualStartHour * 3600L + config.manualStartMinute * 60L;
+            totalSeconds += elapsedSeconds;
+
+            // Wrap around 24 jam
+            totalSeconds = totalSeconds % (24 * 60 * 60);
+
+            TwentyFourHoursMod.LOGGER.debug("Manual mode - Start: {}:{}, Elapsed: {}s, Total: {}s",
+                    config.manualStartHour, config.manualStartMinute, elapsedSeconds, totalSeconds);
         }
 
         // Convert ke Minecraft ticks (24000 ticks per 24 jam)
@@ -108,10 +116,16 @@ public class TimeManager {
                 minute = now.getMinute();
                 second = now.getSecond();
             } else {
-                // Use manual start time (fixed time)
-                hour = config.manualStartHour;
-                minute = config.manualStartMinute;
-                second = ZonedDateTime.now().getSecond(); // Only seconds progress
+                // Use manual start time (progressing time) dengan persistensi
+                long elapsedSeconds = TimeDataManager.getElapsedSeconds();
+
+                long totalSeconds = config.manualStartHour * 3600L + config.manualStartMinute * 60L;
+                totalSeconds += elapsedSeconds;
+                totalSeconds = totalSeconds % (24 * 60 * 60);
+
+                hour = (int) (totalSeconds / 3600);
+                minute = (int) ((totalSeconds % 3600) / 60);
+                second = (int) (totalSeconds % 60);
             }
 
             return formatTime(hour, minute, second, config);
