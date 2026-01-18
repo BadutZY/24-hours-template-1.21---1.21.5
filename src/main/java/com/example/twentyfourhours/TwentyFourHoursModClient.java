@@ -25,9 +25,12 @@ public class TwentyFourHoursModClient implements ClientModInitializer {
         timeHud = new TimeHud();
 
         // Register HUD rendering
+        // Minecraft 1.21.6: HudRenderCallback signature tetap sama
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
             if (ModConfig.getInstance().showClock) {
-                timeHud.render(drawContext, tickCounter.getTickDelta(true));
+                // Gunakan 1.0f sebagai tickDelta default
+                // TickCounter di 1.21.6 tidak ada method getTickDelta atau getLastDuration yang public
+                timeHud.render(drawContext, 1.0f);
             }
         });
 

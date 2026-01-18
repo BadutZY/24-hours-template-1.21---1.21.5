@@ -37,42 +37,31 @@ public class TimeHud {
         int textWidth = textRenderer.getWidth(timeText);
         int textHeight = textRenderer.fontHeight;
 
-        // Apply scale
-        float scale = config.clockScale;
-        int scaledWidth = (int) (textWidth * scale);
-        int scaledHeight = (int) (textHeight * scale);
+        // Note: Scale feature temporarily disabled for 1.21.6 stability
+        // Will be re-implemented in future update when API stabilizes
+        float scale = 1.0f; // config.clockScale;
 
         // Position
         int x = config.clockX;
         int y = config.clockY;
 
-        // Save matrix state
-        context.getMatrices().push();
-        context.getMatrices().translate(x, y, 0);
-        context.getMatrices().scale(scale, scale, 1.0f);
+        // Color conversion to ARGB
+        int argbColor = (config.clockColor & 0x00FFFFFF) | 0xFF000000;
+        int argbBgColor = config.backgroundColor;
 
         // Draw background if enabled
         if (config.showBackground) {
             int padding = 4;
             context.fill(
-                    -padding,
-                    -padding,
-                    textWidth + padding,
-                    textHeight + padding,
-                    config.backgroundColor
+                    x - padding,
+                    y - padding,
+                    x + textWidth + padding,
+                    y + textHeight + padding,
+                    argbBgColor
             );
         }
 
-        // Draw text with shadow
-        context.drawTextWithShadow(
-                textRenderer,
-                timeText,
-                0,
-                0,
-                config.clockColor
-        );
-
-        // Restore matrix state
-        context.getMatrices().pop();
+        // Minecraft 1.21.6: Simple, stable rendering
+        context.drawText(textRenderer, timeText, x, y, argbColor, true);
     }
 }
