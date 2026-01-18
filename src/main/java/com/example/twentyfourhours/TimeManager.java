@@ -11,9 +11,11 @@ import java.time.ZonedDateTime;
 public class TimeManager {
 
     private static final long MINECRAFT_TICKS_PER_DAY = 24000L;
+    private static long lastSetTime = -1;
 
     /**
      * Update waktu server berdasarkan waktu nyata dengan data persisten
+     * MENGGUNAKAN DIRECT TIME SETTING UNTUK INSTANT SYNC
      */
     public static void updateServerTime(MinecraftServer server) {
         ModConfig config = ModConfig.getInstance();
@@ -27,22 +29,42 @@ public class TimeManager {
             TimeDataManager.initializeTracking(server);
         }
 
-        long newTime = calculateRealWorldTime(config);
+        long newTimeOfDay = calculateRealWorldTime(config);
 
         for (ServerWorld world : server.getWorlds()) {
             if (world.getRegistryKey() == World.OVERWORLD) {
-                // Dapatkan current day count
                 long currentWorldTime = world.getTimeOfDay();
-                long currentDay = currentWorldTime / MINECRAFT_TICKS_PER_DAY;
+                long currentTimeOfDay = currentWorldTime % MINECRAFT_TICKS_PER_DAY;
 
-                // Hitung world time baru dengan mempertahankan day count
-                long newWorldTime = (currentDay * MINECRAFT_TICKS_PER_DAY) + newTime;
+                // Hitung selisih waktu
+                long timeDiff = Math.abs(newTimeOfDay - currentTimeOfDay);
 
-                // Set waktu baru
-                world.setTimeOfDay(newWorldTime);
+                // Jika selisih lebih dari 100 ticks, langsung set (fast sync)
+                // Jika tidak, biarkan smooth transition
+                if (timeDiff > 100 || lastSetTime == -1) {
+                    // Hitung day count dari total world time
+                    long currentDay = currentWorldTime / MINECRAFT_TICKS_PER_DAY;
 
-                TwentyFourHoursMod.LOGGER.debug("Updated time - Day: {}, Time: {}, Total: {}, Elapsed: {}s",
-                        currentDay, newTime, newWorldTime, TimeDataManager.getElapsedSeconds());
+                    // Set waktu baru dengan mempertahankan day
+                    long newWorldTime = (currentDay * MINECRAFT_TICKS_PER_DAY) + newTimeOfDay;
+
+                    // LANGSUNG SET - BYPASS SEMUA CHECKS
+                    world.setTimeOfDay(newWorldTime);
+
+                    TwentyFourHoursMod.LOGGER.info("FAST SYNC - Day: {}, TimeOfDay: {} -> {}, Diff: {} ticks",
+                            currentDay, currentTimeOfDay, newTimeOfDay, timeDiff);
+
+                    lastSetTime = newTimeOfDay;
+                } else {
+                    // Smooth update untuk perubahan kecil
+                    long currentDay = currentWorldTime / MINECRAFT_TICKS_PER_DAY;
+                    long newWorldTime = (currentDay * MINECRAFT_TICKS_PER_DAY) + newTimeOfDay;
+                    world.setTimeOfDay(newWorldTime);
+
+                    lastSetTime = newTimeOfDay;
+
+                    TwentyFourHoursMod.LOGGER.debug("Smooth update - Time: {}", newTimeOfDay);
+                }
             }
         }
     }
@@ -63,6 +85,9 @@ public class TimeManager {
             int second = now.getSecond();
 
             totalSeconds = hour * 3600L + minute * 60L + second;
+
+            TwentyFourHoursMod.LOGGER.debug("Country mode - {}:{}:{} ({})",
+                    hour, minute, second, config.selectedCountry);
         } else {
             // Mode Manual - game mulai pada waktu yang ditentukan + elapsed time
             long elapsedSeconds = TimeDataManager.getElapsedSeconds();
@@ -74,8 +99,13 @@ public class TimeManager {
             // Wrap around 24 jam
             totalSeconds = totalSeconds % (24 * 60 * 60);
 
-            TwentyFourHoursMod.LOGGER.debug("Manual mode - Start: {}:{}, Elapsed: {}s, Total: {}s",
-                    config.manualStartHour, config.manualStartMinute, elapsedSeconds, totalSeconds);
+            int currentHour = (int)(totalSeconds / 3600);
+            int currentMinute = (int)((totalSeconds % 3600) / 60);
+            int currentSecond = (int)(totalSeconds % 60);
+
+            TwentyFourHoursMod.LOGGER.debug("Manual mode - Start: {}:{}, Elapsed: {}s, Current: {}:{}:{}",
+                    config.manualStartHour, config.manualStartMinute, elapsedSeconds,
+                    currentHour, currentMinute, currentSecond);
         }
 
         // Convert ke Minecraft ticks (24000 ticks per 24 jam)
@@ -86,6 +116,14 @@ public class TimeManager {
         minecraftTicks = (minecraftTicks - offset + MINECRAFT_TICKS_PER_DAY) % MINECRAFT_TICKS_PER_DAY;
 
         return minecraftTicks;
+    }
+
+    /**
+     * Force reset - untuk memaksa sync ulang
+     */
+    public static void forceReset() {
+        lastSetTime = -1;
+        TwentyFourHoursMod.LOGGER.info("Time sync reset - next update will force fast sync");
     }
 
     public static long calculateMinecraftTime(World world) {
