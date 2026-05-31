@@ -1,0 +1,66 @@
+{
+  "config.24-hours.title": "Konfiguracja 24 Hours MOD",
+
+  "config.24-hours.category.main": "Główne Ustawienia",
+  "config.24-hours.category.manual": "Manualna Godzina Rozpoczęcia",
+  "config.24-hours.category.country": "Strefa Czasowa Kraju",
+  "config.24-hours.category.ui": "Ustawienia UI",
+
+  "config.24-hours.enabled": "Włącz Tryb 24 Godzin",
+  "config.24-hours.enabled.tooltip": "Gdy włączone, czas Minecraft zsynchronizuje się z czasem rzeczywistym (24 godziny na dobę zamiast 20 minut)",
+
+  "config.24-hours.timeMode": "Tryb Czasu",
+  "config.24-hours.timeMode.tooltip": "Wybierz tryb czasu do użycia. Tylko jeden tryb jest aktywny na raz.",
+  "config.24-hours.timeMode.manual": "Manualna Godzina Rozpoczęcia",
+  "config.24-hours.timeMode.country": "Strefa Czasowa Kraju",
+
+  "config.24-hours.manual.description": "Ustaw dokładny czas rozpoczęcia gry. Gra rozpocznie się o tym określonym czasie i tylko sekundy będą płynąć. Niezależne od strefy czasowej.",
+  "config.24-hours.manualStartHour": "Godzina Rozpoczęcia (0-23)",
+  "config.24-hours.manualStartHour.tooltip.line1": "Ustaw godzinę, o której gra się rozpoczyna (0-23). Domyślnie to 19 (19:00).",
+  "config.24-hours.manualStartHour.tooltip.line2": "Przykład: jeśli ustawione na 19, gra rozpocznie się o 19:00 i tak pozostanie.",
+
+  "config.24-hours.manualStartMinute": "Minuta Rozpoczęcia (0-59)",
+  "config.24-hours.manualStartMinute.tooltip": "Ustaw minutę, o której gra się rozpoczyna (0-59). Przykład: Godzina=19, Minuta=30 oznacza, że gra rozpocznie się o 19:30.",
+
+  "config.24-hours.country.description": "Użyj strefy czasowej kraju, aby automatycznie zsynchronizować z czasem rzeczywistym w wybranym kraju. To ignoruje ustawienie manualnej godziny rozpoczęcia.",
+  "config.24-hours.selectedCountry": "Wybrany Kraj",
+  "config.24-hours.selectedCountry.tooltip": "Wybierz kraj, aby zsynchronizować czas z jego strefą czasową. Wybierz z listy rozwijanej.",
+
+  "config.24-hours.showClock": "Pokaż UI Zegara",
+  "config.24-hours.showClock.tooltip": "Wyświetl zegar na ekranie",
+
+  "config.24-hours.clockFormat": "Format Zegara",
+  "config.24-hours.clockFormat.tooltip": "Wybierz pomiędzy formatem 24-godzinnym (00:00-23:59) lub formatem 12-godzinnym z AM/PM (12:00 AM - 11:59 PM)",
+  "config.24-hours.clockFormat.24hour": "Format 24-Godzinny",
+  "config.24-hours.clockFormat.12hour": "Format 12-Godzinny",
+
+  "config.24-hours.clockX": "Pozycja X Zegara",
+  "config.24-hours.clockX.tooltip": "Pozioma pozycja zegara na ekranie",
+
+  "config.24-hours.clockY": "Pozycja Y Zegara",
+  "config.24-hours.clockY.tooltip": "Pionowa pozycja zegara na ekranie",
+
+  "config.24-hours.clockColor": "Kolor Tekstu Zegara",
+  "config.24-hours.clockColor.tooltip": "Kolor tekstu zegara",
+
+  "config.24-hours.clockScale": "Skala Zegara",
+  "config.24-hours.clockScale.tooltip": "Skala rozmiaru zegara (0.5 - 3.0)",
+
+  "config.24-hours.showBackground": "Pokaż Tło Zegara",
+  "config.24-hours.showBackground.tooltip": "Wyświetl tło za zegarem dla lepszej widoczności",
+
+  "config.24-hours.backgroundColor": "Kolor Tła Zegara",
+  "config.24-hours.backgroundColor.tooltip": "Kolor tła zegara",
+
+  "key.twentyfourhours.openConfig": "Otwórz Menu Konfiguracji",
+  "category.twentyfourhours": "24 Hours MOD",
+
+  "commands.24hours.enable": "Tryb 24 Godzin włączony!",
+  "commands.24hours.disable": "Tryb 24 Godzin wyłączony!",
+  "commands.24hours.mode.manual": "Tryb czasu ustawiony na Manualną Godzinę Rozpoczęcia",
+  "commands.24hours.mode.country": "Tryb czasu ustawiony na Strefę Czasową Kraju",
+  "commands.24hours.settime": "Manualny czas rozpoczęcia ustawiony na %s:%s",
+  "commands.24hours.country": "Kraj ustawiony na: %s",
+  "commands.24hours.reload": "Konfiguracja przeładowana!",
+  "commands.24hours.status": "Status 24 Hours MOD"
+}
